@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelaporan Meja Kotor - Katin FTUI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background-color: #00447c;
+            color: white;
+            padding: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .header-content h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .header-content p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        h2 {
+            color: #00447c;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: #00447c;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #003366;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        .meja-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .meja-item {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .meja-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .meja-item.selected {
+            border-color: #00447c;
+            background-color: rgba(0, 68, 124, 0.05);
+        }
+        
+        .meja-item.kotor {
+            border-color: #e31837;
+            background-color: rgba(227, 24, 55, 0.05);
+        }
+        
+        .meja-nomor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-bersih {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .status-kotor {
+            background-color: #e31837;
+            color: white;
+        }
+        
+        .status-diproses {
+            background-color: #ffc107;
+            color: black;
+        }
+        
+        .laporan-item {
+            border-left: 4px solid #e31837;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: #f8f9fa;
+        }
+        
+        .laporan-item.diproses {
+            border-left-color: #ffc107;
+        }
+        
+        .laporan-item.selesai {
+            border-left-color: #28a745;
+        }
+        
+        .laporan-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .laporan-waktu {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1rem;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom-color: #00447c;
+            font-weight: 600;
+            color: #00447c;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background-color: #28a745;
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .role-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .role-btn {
+            padding: 0.75rem 2rem;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 0 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .role-btn.active {
+            background: #00447c;
+            color: white;
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00447c;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-weight: 600;
+        }
+        
+        .petugas-info {
+            background: #e8f4fd;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #00447c;
+        }
+        
+        @media (max-width: 768px) {
+            .meja-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Sistem Pelaporan Meja Kotor</h1>
+            <p>Kantin Fakultas Teknik Universitas Indonesia - Lantai 1</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="role-selector">
+            <button class="role-btn active" data-role="pelapor">Sebagai Pelapor</button>
+            <button class="role-btn" data-role="petugas">Sebagai Petugas</button>
+        </div>
+
+        <!-- Konten untuk Pelapor -->
+        <div id="pelapor-content" class="role-content">
+            <div class="tabs">
+                <div class="tab active" data-tab="lapor">Lapor Meja Kotor</div>
+                <div class="tab" data-tab="daftar">Daftar Meja</div>
+                <div class="tab" data-tab="riwayat">Riwayat Laporan Saya</div>
+            </div>
+
+            <!-- Tab Lapor Meja Kotor -->
+            <div class="tab-content active" id="lapor">
+                <div class="card">
+                    <h2>Laporkan Meja Kotor</h2>
+                    <form id="formLapor">
+                        <div class="form-group">
+                            <label for="namaPelapor">Nama Pelapor</label>
+                            <input type="text" id="namaPelapor" placeholder="Masukkan nama Anda" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Pilih Meja yang Kotor</label>
+                            <div class="meja-grid" id="daftarMeja">
+                                <!-- Meja akan di-generate oleh JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="deskripsi">Deskripsi Kondisi (Opsional)</label>
+                            <textarea id="deskripsi" placeholder="Deskripsikan kondisi meja (misal: terdapat sisa makanan, minuman tumpah, dll)"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">Kirim Laporan</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tab Daftar Meja -->
+            <div class="tab-content" id="daftar">
+                <div class="card">
+                    <h2>Status Meja di Kantin FTUI Lantai 1</h2>
+                    <div class="meja-grid" id="statusMeja">
+                        <!-- Status meja akan di-generate oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Riwayat Laporan -->
+            <div class="tab-content" id="riwayat">
+                <div class="card">
+                    <h2>Riwayat Laporan Saya</h2>
+                    <div id="daftarLaporanSaya">
+                        <!-- Daftar laporan akan di-generate oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Konten untuk Petugas -->
+        <div id="petugas-content" class="role-content" style="display: none;">
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="statTotalLaporan">0</div>
+                    <div class="stat-label">Total Laporan</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statMenunggu">0</div>
+                    <div class="stat-label">Menunggu Diproses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statDiproses">0</div>
+                    <div class="stat-label">Sedang Diproses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statSelesai">0</div>
+                    <div class="stat-label">Selesai</div>
+                </div>
+            </div>
+
+            <div class="petugas-info">
+                <h3>Halo, Petugas Kebersihan!</h3>
+                <p>Di sini Anda dapat melihat semua laporan meja kotor dan mengubah statusnya.</p>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="semua-laporan">Semua Laporan</div>
+                <div class="tab" data-tab="laporan-menunggu">Menunggu Diproses</div>
+                <div class="tab" data-tab="laporan-diproses">Sedang Diproses</div>
+                <div class="tab" data-tab="laporan-selesai">Selesai</div>
+            </div>
+
+            <!-- Tab Semua Laporan -->
+            <div class="tab-content active" id="semua-laporan">
+                <div class="card">
+                    <h2>Semua Laporan</h2>
+                    <div id="daftarSemuaLaporan">
+                        <!-- Daftar semua laporan akan di-generate oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Laporan Menunggu -->
+            <div class="tab-content" id="laporan-menunggu">
+                <div class="card">
+                    <h2>Laporan Menunggu Diproses</h2>
+                    <div id="daftarLaporanMenunggu">
+                        <!-- Daftar laporan menunggu akan di-generate oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Laporan Diproses -->
+            <div class="tab-content" id="laporan-diproses">
+                <div class="card">
+                    <h2>Laporan Sedang Diproses</h2>
+                    <div id="daftarLaporanDiproses">
+                        <!-- Daftar laporan diproses akan di-generate oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Laporan Selesai -->
+            <div class="tab-content" id="laporan-selesai">
+                <div class="card">
+                    <h2>Laporan Selesai</h2>
+                    <div id="daftarLaporanSelesai">
+                        <!-- Daftar laporan selesai akan di-generate oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        Laporan berhasil dikirim!
+    </div>
+
+    <footer>
+        <p>&copy; 2023 Kantin FTUI - Fakultas Teknik Universitas Indonesia</p>
+        <p>Sistem Pelaporan Meja Kotor - Menjaga Kebersihan Kantin Bersama</p>
+    </footer>
+
+    <script>
+        // Data meja di lantai 1
+        let mejaData = [
+            { id: 1, nomor: "A1", status: "bersih" },
+            { id: 2, nomor: "A2", status: "bersih" }
+        ];
+
+        // Data laporan
+        let laporanData = [
+            {
+                id: 1,
+                nama: "Ahmad Rizki",
+                meja: "A1",
+                deskripsi: "Terdapat sisa makanan dan noda saus di permukaan meja",
+                waktu: new Date().toISOString(),
+                status: "menunggu"
+            }
+        ];
+
+        // Fungsi untuk menampilkan daftar meja di form laporan
+        function renderDaftarMeja() {
+            const daftarMejaElement = document.getElementById('daftarMeja');
+            daftarMejaElement.innerHTML = '';
+            
+            mejaData.forEach(meja => {
+                const mejaItem = document.createElement('div');
+                mejaItem.className = `meja-item ${meja.status === 'kotor' ? 'kotor' : ''}`;
+                mejaItem.dataset.id = meja.id;
+                
+                mejaItem.innerHTML = `
+                    <div class="meja-nomor">${meja.nomor}</div>
+                    <div class="status ${meja.status === 'bersih' ? 'status-bersih' : 'status-kotor'}">
+                        ${meja.status === 'bersih' ? 'Bersih' : 'Kotor'}
+                    </div>
+                `;
+                
+                mejaItem.addEventListener('click', function() {
+                    // Hapus seleksi dari semua meja
+                    document.querySelectorAll('.meja-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    
+                    // Tambah seleksi ke meja yang diklik
+                    this.classList.add('selected');
+                    
+                    // Simpan ID meja yang dipilih di form
+                    document.getElementById('formLapor').dataset.selectedMeja = meja.id;
+                });
+                
+                daftarMejaElement.appendChild(mejaItem);
+            });
+        }
+
+        // Fungsi untuk menampilkan status meja di tab daftar
+        function renderStatusMeja() {
+            const statusMejaElement = document.getElementById('statusMeja');
+            statusMejaElement.innerHTML = '';
+            
+            mejaData.forEach(meja => {
+                const mejaItem = document.createElement('div');
+                mejaItem.className = `meja-item ${meja.status === 'kotor' ? 'kotor' : ''}`;
+                
+                mejaItem.innerHTML = `
+                    <div class="meja-nomor">${meja.nomor}</div>
+                    <div class="status ${meja.status === 'bersih' ? 'status-bersih' : 'status-kotor'}">
+                        ${meja.status === 'bersih' ? 'Bersih' : 'Kotor'}
+                    </div>
+                `;
+                
+                statusMejaElement.appendChild(mejaItem);
+            });
+        }
+
+        // Fungsi untuk menampilkan riwayat laporan pelapor
+        function renderRiwayatLaporanSaya() {
+            const daftarLaporanSayaElement = document.getElementById('daftarLaporanSaya');
+            daftarLaporanSayaElement.innerHTML = '';
+            
+            const namaPelapor = document.getElementById('namaPelapor').value || 'Pelapor';
+            const laporanSaya = laporanData.filter(laporan => laporan.nama === namaPelapor);
+            
+            if (laporanSaya.length === 0) {
+                daftarLaporanSayaElement.innerHTML = '<p>Anda belum membuat laporan.</p>';
+                return;
+            }
+            
+            laporanSaya.forEach(laporan => {
+                const laporanItem = document.createElement('div');
+                laporanItem.className = `laporan-item ${laporan.status}`;
+                
+                laporanItem.innerHTML = `
+                    <div class="laporan-header">
+                        <strong>Meja ${laporan.meja}</strong>
+                        <span class="laporan-waktu">${formatWaktu(laporan.waktu)}</span>
+                    </div>
+                    <p><strong>Deskripsi:</strong> ${laporan.deskripsi}</p>
+                    <div class="status ${getStatusClass(laporan.status)}">${getStatusText(laporan.status)}</div>
+                `;
+                
+                daftarLaporanSayaElement.appendChild(laporanItem);
+            });
+        }
+
+        // Fungsi untuk menampilkan statistik dashboard petugas
+        function renderDashboardStats() {
+            const totalLaporan = laporanData.length;
+            const menunggu = laporanData.filter(l => l.status === 'menunggu').length;
+            const diproses = laporanData.filter(l => l.status === 'diproses').length;
+            const selesai = laporanData.filter(l => l.status === 'selesai').length;
+            
+            document.getElementById('statTotalLaporan').textContent = totalLaporan;
+            document.getElementById('statMenunggu').textContent = menunggu;
+            document.getElementById('statDiproses').textContent = diproses;
+            document.getElementById('statSelesai').textContent = selesai;
+        }
+
+        // Fungsi untuk menampilkan semua laporan untuk petugas
+        function renderSemuaLaporan() {
+            const daftarSemuaLaporanElement = document.getElementById('daftarSemuaLaporan');
+            daftarSemuaLaporanElement.innerHTML = '';
+            
+            if (laporanData.length === 0) {
+                daftarSemuaLaporanElement.innerHTML = '<p>Belum ada laporan.</p>';
+                return;
+            }
+            
+            laporanData.forEach(laporan => {
+                const laporanItem = document.createElement('div');
+                laporanItem.className = `laporan-item ${laporan.status}`;
+                
+                laporanItem.innerHTML = `
+                    <div class="laporan-header">
+                        <strong>Meja ${laporan.meja} - ${laporan.nama}</strong>
+                        <span class="laporan-waktu">${formatWaktu(laporan.waktu)}</span>
+                    </div>
+                    <p><strong>Deskripsi:</strong> ${laporan.deskripsi}</p>
+                    <div class="status ${getStatusClass(laporan.status)}">${getStatusText(laporan.status)}</div>
+                    <div class="action-buttons">
+                        ${laporan.status === 'menunggu' ? 
+                            `<button class="btn" onclick="ubahStatusLaporan(${laporan.id}, 'diproses')">Proses Laporan</button>` : ''}
+                        ${laporan.status === 'diproses' ? 
+                            `<button class="btn btn-success" onclick="ubahStatusLaporan(${laporan.id}, 'selesai')">Tandai Selesai</button>` : ''}
+                        ${laporan.status !== 'selesai' ? 
+                            `<button class="btn btn-danger" onclick="hapusLaporan(${laporan.id})">Hapus Laporan</button>` : ''}
+                    </div>
+                `;
+                
+                daftarSemuaLaporanElement.appendChild(laporanItem);
+            });
+        }
+
+        // Fungsi untuk menampilkan laporan berdasarkan status untuk petugas
+        function renderLaporanByStatus(status, elementId) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '';
+            
+            const laporanFiltered = laporanData.filter(laporan => laporan.status === status);
+            
+            if (laporanFiltered.length === 0) {
+                element.innerHTML = `<p>Tidak ada laporan dengan status ${getStatusText(status)}.</p>`;
+                return;
+            }
+            
+            laporanFiltered.forEach(laporan => {
+                const laporanItem = document.createElement('div');
+                laporanItem.className = `laporan-item ${laporan.status}`;
+                
+                laporanItem.innerHTML = `
+                    <div class="laporan-header">
+                        <strong>Meja ${laporan.meja} - ${laporan.nama}</strong>
+                        <span class="laporan-waktu">${formatWaktu(laporan.waktu)}</span>
+                    </div>
+                    <p><strong>Deskripsi:</strong> ${laporan.deskripsi}</p>
+                    <div class="status ${getStatusClass(laporan.status)}">${getStatusText(laporan.status)}</div>
+                    <div class="action-buttons">
+                        ${status === 'menunggu' ? 
+                            `<button class="btn" onclick="ubahStatusLaporan(${laporan.id}, 'diproses')">Proses Laporan</button>` : ''}
+                        ${status === 'diproses' ? 
+                            `<button class="btn btn-success" onclick="ubahStatusLaporan(${laporan.id}, 'selesai')">Tandai Selesai</button>` : ''}
+                        <button class="btn btn-danger" onclick="hapusLaporan(${laporan.id})">Hapus Laporan</button>
+                    </div>
+                `;
+                
+                element.appendChild(laporanItem);
+            });
+        }
+
+        // Fungsi untuk mengubah status laporan
+        function ubahStatusLaporan(laporanId, statusBaru) {
+            const laporanIndex = laporanData.findIndex(l => l.id === laporanId);
+            if (laporanIndex !== -1) {
+                laporanData[laporanIndex].status = statusBaru;
+                
+                // Jika status selesai, ubah status meja menjadi bersih
+                if (statusBaru === 'selesai') {
+                    const mejaNomor = laporanData[laporanIndex].meja;
+                    const mejaIndex = mejaData.findIndex(m => m.nomor === mejaNomor);
+                    if (mejaIndex !== -1) {
+                        mejaData[mejaIndex].status = 'bersih';
+                    }
+                }
+                
+                renderSemuaLaporan();
+                renderLaporanByStatus('menunggu', 'daftarLaporanMenunggu');
+                renderLaporanByStatus('diproses', 'daftarLaporanDiproses');
+                renderLaporanByStatus('selesai', 'daftarLaporanSelesai');
+                renderDashboardStats();
+                
+                // Perbarui tampilan meja untuk pelapor
+                renderDaftarMeja();
+                renderStatusMeja();
+                
+                showNotification(`Status laporan berhasil diubah menjadi ${getStatusText(statusBaru)}`);
+            }
+        }
+
+        // Fungsi untuk menghapus laporan
+        function hapusLaporan(laporanId) {
+            if (confirm('Apakah Anda yakin ingin menghapus laporan ini?')) {
+                const laporanIndex = laporanData.findIndex(l => l.id === laporanId);
+                if (laporanIndex !== -1) {
+                    laporanData.splice(laporanIndex, 1);
+                    
+                    renderSemuaLaporan();
+                    renderLaporanByStatus('menunggu', 'daftarLaporanMenunggu');
+                    renderLaporanByStatus('diproses', 'daftarLaporanDiproses');
+                    renderLaporanByStatus('selesai', 'daftarLaporanSelesai');
+                    renderDashboardStats();
+                    
+                    showNotification('Laporan berhasil dihapus');
+                }
+            }
+        }
+
+        // Fungsi untuk mendapatkan class CSS berdasarkan status
+        function getStatusClass(status) {
+            switch(status) {
+                case 'menunggu': return 'status-kotor';
+                case 'diproses': return 'status-diproses';
+                case 'selesai': return 'status-bersih';
+                default: return '';
+            }
+        }
+
+        // Fungsi untuk mendapatkan teks status
+        function getStatusText(status) {
+            switch(status) {
+                case 'menunggu': return 'Menunggu Diproses';
+                case 'diproses': return 'Sedang Diproses';
+                case 'selesai': return 'Selesai';
+                default: return status;
+            }
+        }
+
+        // Fungsi untuk memformat waktu
+        function formatWaktu(waktuString) {
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            
+            return new Date(waktuString).toLocaleDateString('id-ID', options);
+        }
+
+        // Fungsi untuk menampilkan notifikasi
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render data awal
+            renderDaftarMeja();
+            renderStatusMeja();
+            renderRiwayatLaporanSaya();
+            renderDashboardStats();
+            renderSemuaLaporan();
+            renderLaporanByStatus('menunggu', 'daftarLaporanMenunggu');
+            renderLaporanByStatus('diproses', 'daftarLaporanDiproses');
+            renderLaporanByStatus('selesai', 'daftarLaporanSelesai');
+            
+            // Event listener untuk form laporan
+            document.getElementById('formLapor').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const namaPelapor = document.getElementById('namaPelapor').value;
+                const selectedMejaId = this.dataset.selectedMeja;
+                const deskripsi = document.getElementById('deskripsi').value;
+                
+                if (!selectedMejaId) {
+                    alert('Pilih meja yang akan dilaporkan!');
+                    return;
+                }
+                
+                // Cari data meja yang dipilih
+                const mejaDipilih = mejaData.find(meja => meja.id == selectedMejaId);
+                
+                if (!mejaDipilih) {
+                    alert('Meja tidak ditemukan!');
+                    return;
+                }
+                
+                // Update status meja menjadi kotor
+                mejaDipilih.status = 'kotor';
+                
+                // Tambahkan laporan baru
+                const now = new Date();
+                const newLaporan = {
+                    id: laporanData.length > 0 ? Math.max(...laporanData.map(l => l.id)) + 1 : 1,
+                    nama: namaPelapor,
+                    meja: mejaDipilih.nomor,
+                    deskripsi: deskripsi || 'Tidak ada deskripsi tambahan',
+                    waktu: now.toISOString(),
+                    status: 'menunggu'
+                };
+                
+                laporanData.unshift(newLaporan);
+                
+                // Reset form
+                this.reset();
+                document.querySelectorAll('.meja-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                delete this.dataset.selectedMeja;
+                
+                // Render ulang data
+                renderDaftarMeja();
+                renderStatusMeja();
+                renderRiwayatLaporanSaya();
+                renderDashboardStats();
+                renderSemuaLaporan();
+                renderLaporanByStatus('menunggu', 'daftarLaporanMenunggu');
+                
+                // Tampilkan notifikasi
+                showNotification('Laporan berhasil dikirim! Terima kasih atas kontribusi Anda.');
+            });
+            
+            // Event listener untuk tabs pelapor
+            document.querySelectorAll('#pelapor-content .tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Hapus class active dari semua tab dan konten
+                    document.querySelectorAll('#pelapor-content .tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('#pelapor-content .tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Tambah class active ke tab yang diklik
+                    this.classList.add('active');
+                    
+                    // Tampilkan konten yang sesuai
+                    const tabId = this.dataset.tab;
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // Jika tab riwayat, refresh data
+                    if (tabId === 'riwayat') {
+                        renderRiwayatLaporanSaya();
+                    }
+                });
+            });
+            
+            // Event listener untuk tabs petugas
+            document.querySelectorAll('#petugas-content .tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Hapus class active dari semua tab dan konten
+                    document.querySelectorAll('#petugas-content .tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('#petugas-content .tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Tambah class active ke tab yang diklik
+                    this.classList.add('active');
+                    
+                    // Tampilkan konten yang sesuai
+                    const tabId = this.dataset.tab;
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Event listener untuk role selector
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Hapus class active dari semua role button
+                    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                    
+                    // Tambah class active ke button yang diklik
+                    this.classList.add('active');
+                    
+                    // Tampilkan konten yang sesuai
+                    const role = this.dataset.role;
+                    document.getElementById('pelapor-content').style.display = role === 'pelapor' ? 'block' : 'none';
+                    document.getElementById('petugas-content').style.display = role === 'petugas' ? 'block' : 'none';
+                    
+                    // Refresh data jika perlu
+                    if (role === 'petugas') {
+                        renderDashboardStats();
+                        renderSemuaLaporan();
+                    }
+                });
+            });
+            
+            // Event listener untuk perubahan nama pelapor (untuk refresh riwayat)
+            document.getElementById('namaPelapor').addEventListener('input', function() {
+                // Jika tab riwayat aktif, refresh data
+                if (document.getElementById('riwayat').classList.contains('active')) {
+                    renderRiwayatLaporanSaya();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
